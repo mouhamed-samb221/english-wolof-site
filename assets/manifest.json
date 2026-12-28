@@ -1,0 +1,38 @@
+{
+  "background_color": "#fdfff8",
+  "categories": [
+    "education"
+  ],
+  "description": "Learn English with Wolof — free for everyone. 75 free lessons from A1 to C2 — English words with Wolof meanings, classroom video, exercises, listening and speaking practice.",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "../",
+  "lang": "en",
+  "name": "English Wolof — Learn English with Wolof",
+  "orientation": "portrait",
+  "prefer_related_applications": false,
+  "scope": "../",
+  "short_name": "English Wolof",
+  "start_url": "../",
+  "theme_color": "#0a7a3d"
+}
