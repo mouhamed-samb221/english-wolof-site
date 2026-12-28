@@ -665,6 +665,28 @@ body.hasnav .wrap:has(.congrats){padding-bottom:calc(112px + max(env(safe-area-i
 .notiffb{font-weight:800;line-height:1.5;margin:10px 2px 0;color:var(--accent2)}
 .notiffb.bad{color:var(--red)}
 @media(max-width:420px){.notifcard{flex-wrap:wrap}.notifcard .btn{width:100%}}
+/* Mouhamed writes to his students himself (owner, Dec 28): a private
+   "Write to my students" page only he opens (Profile row on his own
+   account, or #mouhamed), protected by his own secret code. He
+   writes, he taps Send — nobody sends for him. Same cards, green
+   and gold as Messages; students never see this page. */
+.msgrow.ownerrow{border-color:#f3df8a;background:var(--yellowsoft)}
+.msgrow.ownerrow .msgicon{background:linear-gradient(180deg,#ffd83d,#ffc61a);color:#0b6b34;box-shadow:0 0 0 5px #fff}
+.ownerhint{color:#7a8a72;font-weight:600;line-height:1.5;margin:8px 2px 0;font-size:.93rem}
+.ownerhint code{background:#dcefd2;color:var(--accent2);font-weight:800;border-radius:7px;padding:1px 7px}
+.previewlabel{font-weight:800;color:var(--accent2);margin:18px 2px 0;font-size:.92rem}
+.ownercard .msgcard{margin-top:8px}
+.msgcard .msglang p{white-space:pre-wrap}
+.inboxitem{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:14px 16px;margin-top:11px;box-shadow:0 3px 10px rgba(7,61,36,.04)}
+.inboxitem b{color:var(--ink);font-size:1.05rem}
+.inboxitem span{display:block;color:#7a8a72;font-weight:600;font-size:.88rem;margin-top:1px}
+.inboxitem p{margin:8px 0 0;font-weight:600;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.sentitem .deletebtn{margin-top:12px;border:1.5px solid #f3b8b2;background:#fdf0ef;color:var(--red);font-weight:800;border-radius:12px;padding:9px 15px;min-height:44px}
+.setupcard summary{cursor:pointer;font-weight:800;color:var(--text);font-size:1.08rem;min-height:48px;display:flex;align-items:center;line-height:1.35}
+.setupcard ol{margin:6px 0 0;padding-left:22px;color:var(--ink);font-weight:600;line-height:1.6}
+.setupcard li{margin:0 0 9px}
+.setupcard code{background:#dcefd2;color:var(--accent2);font-weight:800;border-radius:7px;padding:1px 7px;overflow-wrap:anywhere}
+#setupSql{width:100%;height:230px;border:1.5px solid var(--border);border-radius:14px;padding:12px;background:#fbfdf6;color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.5;margin-top:12px;resize:vertical}
 @media(max-width:380px){.statcard b{font-size:.96rem}.profilecard{gap:13px;padding:16px}.bigavatar{flex-basis:86px;height:86px;font-size:1.9rem}.qbig{max-width:68%}.qkods{width:110px}}
 
 /* Homepage fit: install card clear above Start, never hidden */
@@ -1761,7 +1783,7 @@ function chromeIntentURL(){
     return "intent://"+location.host+location.pathname+location.search+
       "#Intent;scheme="+location.protocol.replace(":","")+
       ";package=com.android.chrome;S.browser_fallback_url="+
-      encodeURIComponent(location.href)+";end";
+      encodeURIComponent(location.protocol+"//"+location.host+location.pathname+location.search+location.hash)+";end";
   }catch(e){return null;}
 }
 function installStepsHTML(open){
@@ -2391,13 +2413,26 @@ function home(justPassed){
    name ({name} below), in Wolof, French and English — for Senegal
    and for students in the United States too. Opening Messages
    marks them read (saved with the account), so the badge clears.
-   To send a new message: Mouhamed says the words, a new entry is
-   added at the TOP of this list with a new id and date, preview
-   first, then publish — every student sees the red badge next
-   time they open English Wolof.
+   Mouhamed texts his students BY HIMSELF (owner, Dec 28 — "I want
+   to text them by myself, not you"): his private "Write to my
+   students" page (ownerMessages below; Profile row on his own
+   account only, or #mouhamed — students never see it) is where HE
+   writes the message and taps Send. His own secret code, which
+   only he knows, protects sending and reading replies, so no
+   student can text as Mouhamed. Sent messages save in Supabase
+   (teacher_messages, via the send_teacher_message function) and
+   every student's app fetches them (get_teacher_messages), newest
+   first, above the three starter messages below — no code change,
+   no publish, nobody sends for him. Writing {name} shows each
+   student their own first name. One-time setup: he runs the SQL
+   in OWNER_SETUP_SQL once in Supabase (the setup box on his page
+   has it with a Copy button) and chooses his secret code there;
+   until then students see the starter messages and Send honestly
+   says the setup is not done yet, keeping his written text.
    Students reply from the same page (owner, Dec 28): the reply
    saves in Supabase with the student's account — Mouhamed reads
-   replies there, in the student's progress (sentMessages) — and
+   replies himself on his Write page (get_student_replies, secret
+   code; replies live in each student's progress sentMessages) — and
    on the live Netlify site it also submits the
    english-wolof-message Netlify Form (name, phone, country,
    level, message — never the PIN), so replies also land in
@@ -2413,9 +2448,11 @@ function home(justPassed){
    student is never told to check their internet and tap again.
    Their sent replies stay on the page as green bubbles.
    GitHub Pages (owner, Dec 28): publishing this page there changes
-   nothing for replies. GitHub only hosts the code; students see
-   these messages and reply the same way, the reply saves in
-   Supabase, and Mouhamed reads it in Supabase — not in GitHub.
+   nothing for messages. GitHub only hosts the code; Mouhamed
+   writes and sends from his Write page, students see the message
+   and reply the same way, and he reads replies on his Write page
+   — all through Supabase, never in GitHub, and his secret code is
+   never in this code, so the public repo cannot leak it.
    No Netlify Form is posted from github.io.
    Phone notifications (owner, Dec 28): the bell card at the top
    of Messages asks the phone's permission; once on, a welcome
@@ -2447,6 +2484,54 @@ var TEACHER_MESSAGES=[
    fr:"{name}, il y a maintenant 75 leçons, de A1 à C2 — gratuit ! Tout le monde peut apprendre, où qu'il soit.",
    en:"{name}, there are now 75 lessons, A1 to C2 — free! Everyone can learn, wherever you are."}
 ];
+/* Messages Mouhamed sent himself from his Write page, fetched live
+   from Supabase — newest first, above the starter messages. If the
+   one-time setup is not done yet (or no internet), the fetch fails
+   quietly and students keep seeing the starter messages. */
+var liveTeacherMessages=[];
+var teacherFetchInFlight=false;
+function allTeacherMessages(){
+  var seen={},out=[];
+  liveTeacherMessages.concat(TEACHER_MESSAGES).forEach(function(m){
+    if(m&&m.id&&!seen[m.id]){seen[m.id]=true;out.push(m);}
+  });
+  return out;
+}
+function refreshNavBadge(){
+  var nav=document.getElementById("bottomNav");
+  if(!nav)return;
+  var btn=nav.querySelector('[data-nav="profile"]');
+  if(!btn)return;
+  var old=btn.querySelector(".navbadge");
+  if(old)old.parentNode.removeChild(old);
+  var unread=unreadMessageCount(me());
+  if(unread>0){
+    var badge=document.createElement("span");
+    badge.className="navbadge";
+    badge.setAttribute("aria-label",unread+" new messages");
+    badge.textContent=unread;
+    btn.appendChild(badge);
+  }
+}
+function fetchTeacherMessages(after){
+  if(teacherFetchInFlight){if(after)after(false);return;}
+  teacherFetchInFlight=true;
+  var learner=me();
+  rpc("get_teacher_messages",{p_phone:learner?learner.phone:null}).then(function(rows){
+    teacherFetchInFlight=false;
+    if(!Array.isArray(rows)){if(after)after(false);return;}
+    var before=liveTeacherMessages.map(function(m){return m.id;}).join(",");
+    liveTeacherMessages=rows.filter(function(r){return r&&r.body;}).map(function(r){
+      var at=Date.parse(r.created_at)||Date.now();
+      return{id:"live-"+r.id,date:sentDateLabel(at),title:r.title||"",body:String(r.body),at:at,live:true,rawId:r.id};
+    });
+    refreshNavBadge();
+    if(after)after(before!==liveTeacherMessages.map(function(m){return m.id;}).join(","));
+  },function(){
+    teacherFetchInFlight=false;
+    if(after)after(false);
+  });
+}
 function firstNameOf(learner){
   var n=((learner&&learner.name)||"").trim().split(/\s+/)[0];
   return n||"friend";
@@ -2454,7 +2539,7 @@ function firstNameOf(learner){
 function unreadMessageCount(learner){
   if(!learner)return 0;
   var read=Array.isArray(learner.readMessages)?learner.readMessages:[];
-  return TEACHER_MESSAGES.filter(function(m){return read.indexOf(m.id)<0;}).length;
+  return allTeacherMessages().filter(function(m){return read.indexOf(m.id)<0;}).length;
 }
 function messageText(text,learner){
   return esc(String(text).split("{name}").join(firstNameOf(learner)));
@@ -2563,21 +2648,37 @@ function messages(){
   var learner=me();if(!learner){landing();return;}
   if(!learner.level){chooseStart();return;}
   var read=Array.isArray(learner.readMessages)?learner.readMessages:[];
-  var cards=TEACHER_MESSAGES.map(function(m){
+  /* A message Mouhamed just sent himself appears here too: fetch
+     live, and redraw once if a new one arrived — unless the student
+     is already typing a reply, which must never be wiped. */
+  fetchTeacherMessages(function(changed){
+    var box=$("replyText");
+    if(changed&&box&&!box.value.trim())messages();
+  });
+  var cards=allTeacherMessages().map(function(m){
     var isNew=read.indexOf(m.id)<0;
     return '<article class="msgcard'+(isNew?" unread":"")+'">' +
       '<div class="msghead"><div class="msgavatar" aria-hidden="true">M</div>' +
       '<div class="msgwho"><b>Mouhamed</b><span>'+esc(m.date)+'</span></div>' +
       (isNew?'<span class="msgnew">New · Bu bees</span>':"")+'</div>' +
-      '<h2 class="msgtitle">'+messageText(m.title,learner)+'</h2>' +
-      '<div class="msglang"><span class="langlabel">WOLOF</span><p>'+messageText(m.wo,learner)+'</p></div>' +
-      '<div class="msglang"><span class="langlabel">FRANÇAIS</span><p>'+messageText(m.fr,learner)+'</p></div>' +
-      '<div class="msglang"><span class="langlabel">ENGLISH</span><p>'+messageText(m.en,learner)+'</p></div>' +
+      '<h2 class="msgtitle">'+messageText(m.title||"Salaam, {name}! 👋",learner)+'</h2>' +
+      /* A message Mouhamed wrote himself shows exactly as he wrote
+         it; the starter messages keep their three languages. */
+      (m.body
+        ? '<div class="msglang"><p>'+messageText(m.body,learner)+'</p></div>'
+        : '<div class="msglang"><span class="langlabel">WOLOF</span><p>'+messageText(m.wo,learner)+'</p></div>' +
+          '<div class="msglang"><span class="langlabel">FRANÇAIS</span><p>'+messageText(m.fr,learner)+'</p></div>' +
+          '<div class="msglang"><span class="langlabel">ENGLISH</span><p>'+messageText(m.en,learner)+'</p></div>') +
       '</article>';
   }).join("");
   var notifOn=("Notification" in window)&&Notification.permission==="granted";
   app.innerHTML=backBar("Messages","Sa bataaxal yi")+
     '<p class="msgintro">Every message from Mouhamed comes here — and you can reply to him here too. · Bataaxal yépp dinañu ñëw fii, man nga tontu Mouhamed fii itam.</p>'+
+    /* Only Mouhamed's own account sees this row: he texts his
+       students himself from his private Write page. */
+    (isOwnerLearner(learner)
+      ? '<button type="button" class="msgrow ownerrow" id="ownerWriteBtn"><span class="msgicon" aria-hidden="true">✍️</span><span class="msgtext"><b>Write to my students</b><span class="msgsub">Mouhamed only · you text them yourself</span></span><span class="msgchev" aria-hidden="true">›</span></button>'
+      : "")+
     '<div class="notifcard"><span class="bellic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>'+
     '<span class="notiftext"><b>Phone notifications</b><span class="notifsub">See Mouhamed\'s message on your phone, even when English Wolof is closed. · Gis bataaxalu Mouhamed ci sa telefon.</span></span>'+
     '<button type="button" class="btn'+(notifOn?" on":"")+'" id="notifBtn"'+(notifOn?" disabled":"")+'>'+(notifOn?"✓ Notifications on":"Turn on 🔔")+'</button></div>'+
@@ -2593,11 +2694,12 @@ function messages(){
     '<button type="button" class="btn gold" id="msgLessonBtn" style="margin-top:18px">Continue my lesson · Dëggal →</button>';
   /* Seen = read: the red badges clear now and stay cleared, on
      this phone and (through the saved account) on a new phone. */
-  learner.readMessages=TEACHER_MESSAGES.map(function(m){return m.id;});
+  learner.readMessages=allTeacherMessages().map(function(m){return m.id;});
   saveMe();
   retryPendingReplies(learner);
   setNav("profile");
   $("backBtn").onclick=profile;
+  if($("ownerWriteBtn"))$("ownerWriteBtn").onclick=ownerMessages;
   $("msgLessonBtn").onclick=function(){home();};
   if($("notifBtn")&&!$("notifBtn").disabled)$("notifBtn").onclick=function(){
     var btn=$("notifBtn"),fb=$("notifFb");
@@ -2677,6 +2779,313 @@ function messages(){
   scrollTop();
 }
 
+/* ---------------- Mouhamed writes to his students himself ----------------
+   His private page (owner, Dec 28): HE writes the message, HE taps
+   Send, every student sees it in Profile → Messages with the red
+   New badge, and HE reads their replies here. Nobody sends for
+   him. Students never see this page: the row shows only on his
+   own account (exact name below), or he opens #mouhamed. Sending
+   and reading replies need his own secret code — chosen by him in
+   the one-time Supabase setup, never written in this code — so a
+   student who finds the page still cannot text as Mouhamed.
+   The draft and code stay in memory only for this visit: closing
+   the page forgets the code, like a locked phone. */
+function isOwnerLearner(learner){
+  var n=((learner&&learner.name)||"").trim().toLowerCase().replace(/\s+/g," ");
+  return n==="mouhamed samb"||n==="serigne mouhamed samb";
+}
+var ownerDraft={title:"",body:""};
+var ownerSecret="";
+var ownerReplies=null;
+/* One-time setup he runs himself in Supabase → SQL Editor. It makes
+   the teacher_messages table plus three functions: students read
+   messages (get_teacher_messages, no code), Mouhamed sends and
+   deletes with his secret code, and Mouhamed reads every student
+   reply with his secret code. He replaces the placeholder with
+   his own code before running; the functions refuse the
+   placeholder, so forgetting can never leave a known code. */
+var OWNER_SETUP_SQL=[
+"-- English Wolof: Mouhamed sends messages himself (one-time setup)",
+"-- FIRST change PUT-YOUR-SECRET-CODE-HERE to your own secret code!",
+"create table if not exists public.teacher_messages (",
+"  id uuid primary key default gen_random_uuid(),",
+"  title text not null default '',",
+"  body text not null,",
+"  created_at timestamptz not null default now()",
+");",
+"alter table public.teacher_messages enable row level security;",
+"create table if not exists public.teacher_secret (code text not null);",
+"alter table public.teacher_secret enable row level security;",
+"create table if not exists public.teacher_attempts (",
+"  id bigint generated always as identity primary key,",
+"  ok boolean not null,",
+"  attempted_at timestamptz not null default now()",
+");",
+"alter table public.teacher_attempts enable row level security;",
+"delete from public.teacher_secret;",
+"insert into public.teacher_secret (code) values ('PUT-YOUR-SECRET-CODE-HERE');",
+"",
+"create or replace function public.teacher_code_ok(p_secret text)",
+"returns boolean language plpgsql security definer set search_path = public as $$",
+"declare ok boolean; fails int;",
+"begin",
+"  select count(*) into fails from public.teacher_attempts",
+"    where not ok and attempted_at > now() - interval '15 minutes';",
+"  if fails >= 10 then",
+"    raise exception 'Too many wrong codes. Wait 15 minutes and try again.';",
+"  end if;",
+"  select exists (select 1 from public.teacher_secret",
+"    where code = p_secret and length(code) >= 10",
+"      and code <> 'PUT-YOUR-SECRET-CODE-HERE') into ok;",
+"  insert into public.teacher_attempts (ok) values (ok);",
+"  delete from public.teacher_attempts",
+"    where attempted_at < now() - interval '1 day';",
+"  return ok;",
+"end;",
+"$$;",
+"revoke all on function public.teacher_code_ok(text) from public, anon, authenticated;",
+"",
+"create or replace function public.get_teacher_messages(p_phone text default null)",
+"returns table (id uuid, title text, body text, created_at timestamptz)",
+"language sql security definer set search_path = public stable as $$",
+"  select m.id, m.title, m.body, m.created_at",
+"  from public.teacher_messages m",
+"  order by m.created_at desc limit 50;",
+"$$;",
+"grant execute on function public.get_teacher_messages(text) to anon, authenticated;",
+"",
+"create or replace function public.send_teacher_message(p_secret text, p_title text, p_body text)",
+"returns table (id uuid, title text, body text, created_at timestamptz)",
+"language plpgsql security definer set search_path = public as $$",
+"begin",
+"  if not public.teacher_code_ok(p_secret) then",
+"    raise exception 'Wrong secret code';",
+"  end if;",
+"  if length(trim(coalesce(p_body, ''))) = 0 then",
+"    raise exception 'Write your message first';",
+"  end if;",
+"  return query insert into public.teacher_messages (title, body)",
+"    values (left(trim(coalesce(p_title, '')), 120), left(trim(p_body), 1000))",
+"    returning teacher_messages.id, teacher_messages.title,",
+"              teacher_messages.body, teacher_messages.created_at;",
+"end;",
+"$$;",
+"grant execute on function public.send_teacher_message(text, text, text) to anon, authenticated;",
+"",
+"create or replace function public.delete_teacher_message(p_secret text, p_id uuid)",
+"returns boolean language plpgsql security definer set search_path = public as $$",
+"begin",
+"  if not public.teacher_code_ok(p_secret) then",
+"    raise exception 'Wrong secret code';",
+"  end if;",
+"  delete from public.teacher_messages where id = p_id;",
+"  return true;",
+"end;",
+"$$;",
+"grant execute on function public.delete_teacher_message(text, uuid) to anon, authenticated;",
+"",
+"create or replace function public.get_student_replies(p_secret text)",
+"returns table (name text, country text, level text, message text, at bigint)",
+"language plpgsql security definer set search_path = public stable as $$",
+"begin",
+"  if not public.teacher_code_ok(p_secret) then",
+"    raise exception 'Wrong secret code';",
+"  end if;",
+"  return query",
+"    select l.name, l.country, l.level, m->>'text',",
+"           coalesce((m->>'at')::numeric, 0)::bigint",
+"    from public.learners l",
+"    cross join lateral jsonb_array_elements(",
+"      coalesce(l.progress->'sentMessages', '[]'::jsonb)) as m",
+"    where coalesce(m->>'text', '') <> ''",
+"    order by coalesce((m->>'at')::numeric, 0) desc",
+"    limit 200;",
+"end;",
+"$$;",
+"grant execute on function public.get_student_replies(text) to anon, authenticated;"
+].join("\n");
+function ownerErrorText(err){
+  var msg=(err&&err.message)||"";
+  if(/too many wrong codes/i.test(msg))return "Too many wrong codes. Wait 15 minutes, then write your real code and try again. Your message is still here.";
+  if(/wrong secret/i.test(msg))return "That secret code is not right. Write your own code — the one from your one-time setup — and try again. Your message is still here.";
+  if(/could not find the function|schema cache|does not exist/i.test(msg)||(err&&err.status===404))
+    return "Your one-time setup is not done yet, so the message did not send. Open the “First time only” box at the bottom of this page, do the setup one time, then come back and send. Your message is still here.";
+  return "It did not send yet. Your message is still here — check your internet and tap Send again.";
+}
+function ownerPreviewHTML(){
+  var example={name:"Fatou"};
+  var title=ownerDraft.title.trim()||"Salaam, {name}! 👋";
+  var body=ownerDraft.body.trim();
+  return '<article class="msgcard unread">' +
+    '<div class="msghead"><div class="msgavatar" aria-hidden="true">M</div>' +
+    '<div class="msgwho"><b>Mouhamed</b><span>Today</span></div>' +
+    '<span class="msgnew">New · Bu bees</span></div>' +
+    '<h2 class="msgtitle">'+messageText(title,example)+'</h2>' +
+    '<div class="msglang"><p>'+(body?messageText(body,example):"Your message will look like this for your students…")+'</p></div>' +
+    '</article>';
+}
+function ownerSentHTML(){
+  var sent=liveTeacherMessages;
+  if(!sent.length)return '<p class="ownerhint">No message sent from here yet. Your first message will show here, exactly like your students see it.</p>';
+  return sent.map(function(m){
+    return '<article class="msgcard sentitem">' +
+      '<div class="msghead"><div class="msgavatar" aria-hidden="true">M</div>' +
+      '<div class="msgwho"><b>Mouhamed</b><span>'+esc(m.date)+'</span></div></div>' +
+      '<h2 class="msgtitle">'+esc((m.title||"Salaam, {name}! 👋").split("{name}").join("Fatou"))+'</h2>' +
+      '<div class="msglang"><p>'+esc(m.body.split("{name}").join("Fatou"))+'</p></div>' +
+      '<button type="button" class="deletebtn" data-del="'+esc(m.rawId)+'">Delete this message</button>' +
+      '</article>';
+  }).join("");
+}
+function ownerRepliesHTML(){
+  if(ownerReplies===null)return "";
+  if(!ownerReplies.length)return '<p class="ownerhint">No replies yet. When a student replies to you in Messages, their reply comes here with their name.</p>';
+  return ownerReplies.map(function(r){
+    return '<div class="inboxitem"><b>'+esc(r.name||"Student")+'</b>' +
+      '<span>'+esc([r.country,r.level,r.at?sentDateLabel(r.at):""].filter(Boolean).join(" · "))+'</span>' +
+      '<p>'+esc(r.message)+'</p></div>';
+  }).join("");
+}
+function ownerMessages(){
+  bootScreen=false;
+  setNav(me()&&me().level?"profile":null);
+  app.innerHTML=backBar("Write to my students","Mouhamed only · Yow rekk")+
+    '<p class="msgintro">You text them yourself, Mouhamed. Write your message, tap Send — every student sees it in Profile → Messages with a red <b>New</b> badge, and their replies come back to you on this page.</p>'+
+    '<div class="replycard ownercard"><h2>✍️ Your message</h2>'+
+    '<label for="ownerTitle">Title <span style="color:var(--dim);font-weight:600">(you can leave it empty)</span></label>'+
+    '<input id="ownerTitle" type="text" maxlength="120" placeholder="Example: New lesson today! 🎉" value="'+esc(ownerDraft.title)+'">'+
+    '<label for="ownerBody">Your message · Sa bataaxal</label>'+
+    '<textarea id="ownerBody" maxlength="1000" placeholder="Salaam {name}! …">'+esc(ownerDraft.body)+'</textarea>'+
+    '<p class="ownerhint">Write <code>{name}</code> and every student sees their own name. Example: <code>Salaam {name}!</code> — Fatou sees “Salaam Fatou!”, Modou sees “Salaam Modou!”.</p>'+
+    '<p class="previewlabel">👀 This is what your students see:</p>'+
+    '<div id="ownerPreview">'+ownerPreviewHTML()+'</div>'+
+    '<label for="ownerSecret">Your secret code</label>'+
+    '<input id="ownerSecret" type="password" autocomplete="off" placeholder="Only you know this code" value="'+esc(ownerSecret)+'">'+
+    '<p class="ownerhint">Your code proves it is really you, so no student can text as Mouhamed. Never share it with anybody.</p>'+
+    '<div class="replyfb" id="ownerFb" aria-live="polite"></div>'+
+    '<button type="button" class="btn" id="ownerSendBtn">Send to all my students →</button></div>'+
+    '<div class="replycard"><h2>📩 Replies from my students</h2>'+
+    '<p class="replysub">See every reply here yourself, with the student’s name. It uses your secret code above.</p>'+
+    '<button type="button" class="btn ghost" id="ownerRepliesBtn">See replies</button>'+
+    '<div id="ownerReplies">'+ownerRepliesHTML()+'</div></div>'+
+    '<h2 class="senttitle">Messages your students see</h2>'+
+    '<div id="ownerSent">'+ownerSentHTML()+'</div>'+
+    '<details class="replycard setupcard"><summary>First time only: turn on your sending</summary>'+
+    '<p class="replysub">Do this one time only. After that, you never do it again — you just write here and tap Send, by yourself.</p>'+
+    '<ol>'+
+    '<li>Open <b>Supabase</b> → your <b>english-wolof</b> project → <b>SQL Editor</b> → <b>New query</b>.</li>'+
+    '<li>Tap <b>Copy setup code</b> below and paste it there.</li>'+
+    '<li>Change <code>PUT-YOUR-SECRET-CODE-HERE</code> to your own secret code: at least 10 letters or numbers — a long phrase only you know, not your name, phone or birthday. Remember it — it is the code you write above every time you send.</li>'+
+    '<li>Tap <b>Run</b>.</li>'+
+    '<li>Come back here, write your message, write your secret code, tap <b>Send to all my students</b>. Done — you sent it yourself. 💪</li>'+
+    '</ol>'+
+    '<textarea id="setupSql" readonly aria-label="One-time setup code"></textarea>'+
+    '<div class="replyfb" id="setupFb" aria-live="polite"></div>'+
+    '<button type="button" class="btn gold" id="copySetupBtn">Copy setup code</button></details>';
+  $("setupSql").value=OWNER_SETUP_SQL;
+  $("backBtn").onclick=function(){
+    try{location.hash="";}catch(e){}
+    var learner=me();
+    if(learner&&learner.level)profile();else landing();
+  };
+  function refreshPreview(){var el=$("ownerPreview");if(el)el.innerHTML=ownerPreviewHTML();}
+  $("ownerTitle").oninput=function(){ownerDraft.title=this.value;refreshPreview();};
+  $("ownerBody").oninput=function(){ownerDraft.body=this.value;refreshPreview();};
+  $("ownerSecret").oninput=function(){ownerSecret=this.value;};
+  function setFb(ok,text){
+    var fb=$("ownerFb");
+    fb.className="replyfb "+(ok?"ok":"bad");
+    fb.textContent=text;
+    fb.scrollIntoView({block:"center"});
+  }
+  function renderSent(){
+    var el=$("ownerSent");
+    if(el)el.innerHTML=ownerSentHTML();
+    bindDelete();
+  }
+  function bindDelete(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(btn){
+      btn.onclick=function(){
+        if(btn.getAttribute("data-armed")!=="1"){
+          btn.setAttribute("data-armed","1");
+          btn.textContent="Tap again to delete it for every student";
+          return;
+        }
+        if(!ownerSecret.trim()){setFb(false,"Write your secret code above first, then delete.");return;}
+        btn.disabled=true;btn.textContent="Deleting…";
+        rpc("delete_teacher_message",{p_secret:ownerSecret,p_id:btn.getAttribute("data-del")}).then(function(){
+          liveTeacherMessages=liveTeacherMessages.filter(function(m){return String(m.rawId)!==btn.getAttribute("data-del");});
+          renderSent();
+          setFb(true,"✓ Deleted. Students do not see that message anymore.");
+        },function(err){
+          btn.disabled=false;btn.textContent="Delete this message";
+          btn.removeAttribute("data-armed");
+          setFb(false,ownerErrorText(err));
+        });
+      };
+    });
+  }
+  bindDelete();
+  fetchTeacherMessages(function(){renderSent();});
+  function loadReplies(){
+    var box=$("ownerReplies"),btn=$("ownerRepliesBtn");
+    if(!ownerSecret.trim()){
+      box.innerHTML='<p class="replyfb bad">Write your secret code above first, then tap See replies.</p>';
+      $("ownerSecret").focus();
+      return;
+    }
+    btn.disabled=true;btn.textContent="Loading replies…";
+    rpc("get_student_replies",{p_secret:ownerSecret}).then(function(rows){
+      btn.disabled=false;btn.textContent="See replies";
+      ownerReplies=Array.isArray(rows)?rows:[];
+      box.innerHTML=ownerRepliesHTML();
+    },function(err){
+      btn.disabled=false;btn.textContent="See replies";
+      box.innerHTML='<p class="replyfb bad">'+esc(ownerErrorText(err))+'</p>';
+    });
+  }
+  $("ownerRepliesBtn").onclick=loadReplies;
+  if(ownerSecret.trim()&&ownerReplies===null)loadReplies();
+  $("ownerSendBtn").onclick=function(){
+    var btn=$("ownerSendBtn");
+    ownerDraft.title=$("ownerTitle").value;
+    ownerDraft.body=$("ownerBody").value;
+    ownerSecret=$("ownerSecret").value;
+    if(!ownerDraft.body.trim()){setFb(false,"Write your message first, then tap Send.");$("ownerBody").focus();return;}
+    if(ownerSecret.trim().length<10){setFb(false,"Write your secret code above — at least 10 letters or numbers, the long code from your one-time setup.");$("ownerSecret").focus();return;}
+    btn.disabled=true;btn.textContent="Sending…";
+    rpc("send_teacher_message",{p_secret:ownerSecret,p_title:ownerDraft.title.trim(),p_body:ownerDraft.body.trim()}).then(function(){
+      btn.disabled=false;btn.textContent="Send to all my students →";
+      ownerDraft={title:"",body:""};
+      $("ownerTitle").value="";$("ownerBody").value="";
+      refreshPreview();
+      setFb(true,"✓ Sent! You sent it yourself, Mouhamed — every student will see it in Profile → Messages with a red New badge. 💪");
+      fetchTeacherMessages(function(){renderSent();});
+      loadReplies();
+    },function(err){
+      btn.disabled=false;btn.textContent="Send to all my students →";
+      setFb(false,ownerErrorText(err));
+    });
+  };
+  $("copySetupBtn").onclick=function(){
+    var fb=$("setupFb"),box=$("setupSql");
+    function done(){
+      fb.className="replyfb ok";
+      fb.textContent="✓ Copied! Paste it in Supabase → SQL Editor, change the secret code to your own, tap Run.";
+    }
+    function fallback(){
+      box.focus();box.select();
+      try{if(document.execCommand("copy")){done();return;}}catch(e){}
+      fb.className="replyfb bad";
+      fb.textContent="The code is selected — copy it, then paste it in Supabase → SQL Editor.";
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(OWNER_SETUP_SQL).then(done,fallback);
+    }else fallback();
+  };
+  scrollTop();
+}
+
 /* ---------------- Profile ----------------
    The learner's own name, level and country, Messages from
    Mouhamed (red badge when new), their streak, stars, lessons
@@ -2713,6 +3122,11 @@ function profile(){
     '<span class="msgtext"><b>Messages</b><span class="msgsub">Sa bataaxal yi · from Mouhamed</span></span>' +
     (unreadMessageCount(learner)>0?'<span class="msgbadge">'+unreadMessageCount(learner)+' new</span>':"") +
     '<span class="msgchev" aria-hidden="true">›</span></button>' +
+    /* Only Mouhamed's own account sees this row (owner, Dec 28):
+       he writes to his students and reads replies himself. */
+    (isOwnerLearner(learner)
+      ? '<button type="button" class="msgrow ownerrow" id="ownerWriteBtn"><span class="msgicon" aria-hidden="true">✍️</span><span class="msgtext"><b>Write to my students</b><span class="msgsub">Mouhamed only · you text them yourself</span></span><span class="msgchev" aria-hidden="true">›</span></button>'
+      : "") +
     '<div class="statgrid">' +
     '<div class="statcard"><div class="sic" aria-hidden="true">🔥</div><b>'+stats.streak+' day streak</b><span>'+stats.streak+' bés yëngu</span></div>' +
     '<div class="statcard"><div class="sic" aria-hidden="true">⭐</div><b>'+stats.stars+' stars</b><span>'+stats.stars+' wétu</span></div>' +
@@ -2735,6 +3149,9 @@ function profile(){
     reportJoin(learner,"SMS choice changed in Profile");
   });
   $("messagesBtn").onclick=messages;
+  if($("ownerWriteBtn"))$("ownerWriteBtn").onclick=ownerMessages;
+  /* A message Mouhamed sent himself lights the red badge here too. */
+  fetchTeacherMessages();
   $("continueBtn").onclick=function(){if(wait)levelTest(wait);else lesson(Math.min(cur,LESSONS.length-1));};
   $("outBtn").onclick=function(){store.session=null;saveStore(store);landing();};
   scrollTop();
@@ -3958,8 +4375,19 @@ function levelTest(level){
    phone + PIN restores the level and progress from online.
    maybeSync() runs quietly behind the first screen — it never
    makes the student wait. */
-if(me())home();else landing();
+/* Mouhamed's own door: opening the site with #mouhamed goes
+   straight to his Write page, on any phone or computer. Students
+   never see a link to it, and his secret code still protects
+   sending and reading replies. */
+if(window.addEventListener)window.addEventListener("hashchange",function(){
+  if(location.hash==="#mouhamed")ownerMessages();
+});
+if(location.hash==="#mouhamed")ownerMessages();
+else if(me())home();else landing();
 maybeSync();
+/* Fetch any message Mouhamed sent himself, so the red New badge
+   is right from the first screen. */
+fetchTeacherMessages();
 </script>
 </body>
 </html>
